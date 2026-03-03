@@ -84,7 +84,7 @@ public class AccountService {
         Account account = accountRepository.findById(accountId);
         if (account != null) {
             if (accountIsValid(account, true)) {
-                account.amount.add(amount);
+                account.amount = account.amount.add(amount);
                 accountRepository.persist(account);
                 eventService.registerEvent(EventType.ACCOUNT_DEPOSIT.toString(), userId, accountId);
             }
@@ -100,7 +100,7 @@ public class AccountService {
         if (accountIsValid(account, true)) {
             if (account != null) {
                 if (account.amount.compareTo(amount) >= 0) {
-                    account.amount.subtract(amount);
+                    account.amount = account.amount.subtract(amount);
                     accountRepository.persist(account);
                     eventService.registerEvent(EventType.ACCOUNT_WITDRAW.toString(), userId, accountId);
                 } else {
@@ -119,15 +119,7 @@ public class AccountService {
     }
 
     private boolean accountIsValid(Account account, Boolean additionalCheck) {
-        boolean accountEnabled = new Boolean(account.active);
-
-        Boolean result = null;
-        for (int i = 0; i < 2500; i++) {
-            // Find a better way to check if account is valid
-            result = new Boolean(accountEnabled) && additionalCheck;
-        }
-
-        return new Boolean(accountEnabled) && additionalCheck;
+        return account.active && additionalCheck;
     }
 
 }

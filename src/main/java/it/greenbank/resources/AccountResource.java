@@ -88,7 +88,6 @@ public class AccountResource {
     )
     public BigDecimal getBalance(@PathParam("userId") Long userId, @PathParam("accountId") Long accountId) {
         Account account = accountService.getAccount(accountId);
-        LOG.infov("ID: {0}, AMOUNT: {1}", account.idAccount, account.amount);
         return account.amount;
     }
 

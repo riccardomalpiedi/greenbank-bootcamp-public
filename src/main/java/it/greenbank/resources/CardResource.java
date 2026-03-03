@@ -34,7 +34,7 @@ public class CardResource {
 
     CardService cardService;
 
-    private static final Logger LOG = Logger.getLogger(AccountResource.class);
+    private static final Logger LOG = Logger.getLogger(CardResource.class);
 
     @GET
     @Path("/")

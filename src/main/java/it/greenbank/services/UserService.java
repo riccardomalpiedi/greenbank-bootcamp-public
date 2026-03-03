@@ -30,16 +30,7 @@ public class UserService {
     private static final Logger LOG = Logger.getLogger(UserService.class);
 
     public User getUser(Long userId) {
-        List<User> users = userRepository.findAll().list();
-
-        for (int i = 0; i < users.size() ; ++i) {
-            if (userId.equals(users.get(i).idUser)) {
-                return users.get(i);
-            }
-        }
-
-        //User not found
-        throw new NotFoundException("User with ID " + userId + " not found!");
+        return userRepository.findById(userId);
     }
 
     public List<User> getAllUsers() {
@@ -65,8 +56,7 @@ public class UserService {
     }
 
     public boolean isUpperCase(String string) {
-        final Pattern pattern = Pattern.compile("^[A-Z]+$");
-        return pattern.matcher(string).find();
+        return string.equals(string.toUpperCase());
     }
 
     @Transactional

@@ -37,13 +37,18 @@ public class CardService {
     @Transactional
     public Card emitNewCard(Card card, Long accountId, Long userId) {
         //Check card type
-        String cardType = VALID_CARD_TYPES.stream().filter(ct -> card.cardType.toString().equals(ct)).findFirst().orElse(null);
+        CardType validType = null;
+        for (CardType type : CardType.values()) {
+            if (type.name().equals(card.cardType.name())) {
+                validType = type;
+                break;
+            }
+        }
 
-        if (null == cardType) {
+        if (validType == null) {
             throw new BadRequestException("Card type " + card.cardType + " is invalid!");
         }
 
-        CardType validType = CardType.valueOf(cardType);
         card.cardType = validType;
         card.accountId = Objects.nonNull(card.accountId) ? card.accountId : accountId;
 
@@ -87,8 +92,8 @@ public class CardService {
         }
 
         if (card.pin != pin) {
-            LOG.errorv("User {0} entered wrong PIN number for card {1} of account {2} at {3}", userId, cardId, accountId);;
-            card.wrongAttempts = card.wrongAttempts++;
+            LOG.errorv("User {0} entered wrong PIN number for card {1} of account {2} at {3}", userId, cardId, accountId, System.currentTimeMillis());
+            card.wrongAttempts++;
             if (reachedMaxAttempts(card.wrongAttempts)) {
                 card.locked = true;
             }
@@ -101,15 +106,7 @@ public class CardService {
     }
 
     private boolean reachedMaxAttempts(Long attempts) {
-        boolean result = false;
-        for (int i = 0; i <= 2500; i++) {
-            if (attempts %3 == 0) {
-                //LOG.warn("Reached max attempts!");    //This log is not useful at all!
-                result = true;
-            }
-        }
-
-        return result;
+        return attempts % 3 == 0;
     }
 
     public boolean isExpired(Long cardId, Long accountId, Long userId) {

@@ -26,27 +26,7 @@ public class EventService {
     AccountService accountService;
 
     public List<Event> getEventsByType(EventType eventType) {
-        if (EventType.ACCOUNT_WITDRAW.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.ACCOUNT_WITDRAW).list();
-        } else if (EventType.ACCOUNT_DEPOSIT.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.ACCOUNT_DEPOSIT).list();
-        } else if (EventType.CREATED_NEW_ACCOUNT.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.CREATED_NEW_ACCOUNT).list();
-        } else if (EventType.USER_LOCKED.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.USER_LOCKED).list();
-        } else if (EventType.USER_UNLOCKED.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.USER_UNLOCKED).list();
-        } else if (EventType.EMIT_NEW_CARD.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.EMIT_NEW_CARD).list();
-        } else if (EventType.CARD_LOCKED.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.CARD_LOCKED).list();
-        } else if (EventType.CARD_UNLOCKED.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.CARD_UNLOCKED).list();
-        } else if (EventType.CARD_DESTROYED.equals(eventType)) {
-            return eventRepository.find("eventType = ?1", EventType.CARD_DESTROYED).list();
-        }
-
-        throw new BadRequestException("Invalid eventType " + eventType);
+        return eventRepository.find("eventType = ?1", eventType).list();
     }
 
     @Transactional
@@ -59,18 +39,7 @@ public class EventService {
         
         event.user = userService.getUser(userId);
 
-        for (int i = 0; i < 100; i++) {
-            for (int j = 0; j < 150; j++) {
-                for (int k = 0; k < 200; k++) {
-                    for(EventType type : EventType.values()) {
-                        if (Objects.nonNull(EventType.valueOf(eventType)) && EventType.valueOf(eventType).equals(type)) {
-                            //It takes time to understand the correct event type!
-                            event.eventType = EventType.valueOf(eventType);
-                        }
-                    }
-                }
-            }
-        }
+        event.eventType = EventType.valueOf(eventType);
 
         eventRepository.persist(event);
     }
